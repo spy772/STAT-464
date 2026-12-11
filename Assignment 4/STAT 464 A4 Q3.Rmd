@@ -1,0 +1,62 @@
+---
+title: "STAT 464 Assignment 4 Question 3"
+author: "Edward Tanurkov - 20401544"
+date: "`r Sys.Date()`"
+output:
+  pdf_document: default
+  html_document: default
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(itsmr)
+```
+
+## Load data
+```{r}
+dat <- itsmr::strikes
+xt <- dat - mean(dat) # subtracted sample mean
+```
+
+## Compute ACVF estimates
+We know the theoretical ACVF for an AR(1) process (from course notes in Week 5) is as follows:
+$$
+\gamma(0) = \frac{\sigma^2}{1 - \phi^2}
+$$
+$$
+\gamma(1) = \phi^{|h=1|} \gamma(0)
+$$
+So our `phi` estimate will be 
+$$
+\phi = \frac{\gamma(1)}{\gamma(0)}
+$$
+and our `sigma^2` estimate will be
+$$
+\sigma^2 = \gamma(0) (1 - \phi^2)
+$$
+We use these equations as our sample estimates of `phi` and `sigma^2` (by using the above theoretical formulae).
+
+```{r}
+gamma <- acvf(xt, 1) # gamma[1], gamma[2] are for h = 0, 1 respectively
+phi <- gamma[2] / gamma[1]
+sigma2 <- gamma[1] * (1 - phi^2)
+cat("ACVF-based estimate of phi:", phi, "\n")
+cat("ACVF-based estimate of sigma^2:", sigma2, "\n")
+```
+
+## Forecast X31 and MSE
+```{r}
+M <- NULL
+a <- arma(xt, p = 1, q = 0)
+
+pred <- forecast(xt, M, a, h = 1)
+```
+
+```{r}
+# Forecast predictions
+cat("Forecasted x31 is:", pred$pred, "\n")
+cat("x31 prediction MSE estimate is:", pred$se^2, "\n") # Estimated MSE
+```

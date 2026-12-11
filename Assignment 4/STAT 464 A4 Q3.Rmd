@@ -49,8 +49,8 @@ cat("ACVF-based estimate of sigma^2:", sigma2, "\n")
 
 ## Forecast X31 and MSE
 ```{r}
-M <- NULL
-a <- arma(xt, p = 1, q = 0)
+M <- NULL # Looked at the data beforehand, no discernible seasonality or trend
+a <- arma(xt, p = 1, q = 0) # Only defined AR(1) in question, no MA process
 
 pred <- forecast(xt, M, a, h = 1)
 ```
